@@ -1,0 +1,1468 @@
+---
+title: "How Do Board Tenure and Board Refreshment Shape Corporate Operations?"
+author: "Zheng Skeet"
+date: "November 10, 2026"
+output:
+  html_document:
+    number_sections: true
+    toc: true
+    toc_depth: 2
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    fig_caption: true
+    df_print: paged
+    theme: flatly
+    highlight: tango
+    mathjax: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.align = "center")
+library(tidyverse)
+library(lubridate)
+library(knitr)
+library(kableExtra)
+library(broom)
+library(stargazer)
+library(sandwich)
+library(lmtest)
+```
+
+# Introduction
+
+Board governance lies at the heart of modern corporate governance, serving as the primary internal mechanism to mitigate agency conflicts between shareholders and management. Among all board characteristics, director tenure and board turnover are two of the most widely debated dimensions, as they capture the core trade-off between accumulated monitoring expertise and eroded independence. Over the past decade, public firms have witnessed a broad shift toward shorter board tenure and faster director refreshment, fueled by stricter listing rules and growing demands for board diversity and fresh perspectives. Yet whether this widespread push for shorter tenure and higher turnover ultimately improves governance outcomes remains a question.
+
+The theoretical debate on board tenure centers on two competing views. The expertise hypothesis argues that longer board tenure enhances monitoring effectiveness. As directors serve longer, they accumulate deeper firm-specific knowledge, develop better understanding of internal operations, and build stronger influence over managerial decisions, all of which enable more effective oversight of financial reporting (Vafeas, 2003). In contrast, the entrenchment hypothesis contends that extended tenure gradually undermines director independence. Long-tenured directors may develop close social ties with executives, become complacent in monitoring, and eventually align with management rather than acting in the interests of shareholders (Hermalin and Weisbach, 1998). A parallel debate applies to director turnover: frequent departures may either disrupt accumulated expertise and weaken monitoring, or bring in independent new directors and strengthen oversight. Grounded in this theoretical tension, this study examines three core research questions. First, what is the net effect of board tenure on financial reporting quality? Second, how does director turnover shape earnings quality, and does the effect operate independently of average tenure levels? Third, is publicly disclosed board tenure information fully and immediately priced by the stock market, as predicted by the semi-strong form efficient market hypothesis (Fama, 1970)?
+
+Using a sample of U.S. S&P 1500 firms over fiscal years 2010 to 2023, this study employs multivariate regressions, a comprehensive set of robustness tests, and cross-sectional heterogeneity analysis to answer these questions. The baseline findings consistently support the expertise hypothesis. Longer board tenure is significantly associated with lower absolute discretionary accruals, indicating that firms with longer-tenured boards exhibit higher earnings quality. For director turnover, baseline estimates show a significantly positive relation with discretionary accruals, consistent with the view that turnover disrupts monitoring expertise; however, this result is less robust than the average tenure effect and weakens under stricter empirical specifications. The negative tenure relation survives a battery of robustness checks, including alternative tenure measures, lagged explanatory variables, forward-looking outcome variables, firm fixed effects, and two-way clustered standard errors. These tests collectively mitigate reverse causality, omitted variable bias, and model specification concerns as alternative explanations.
+
+Further analysis examines the capital market implications of board tenure. In baseline specifications with firm-clustered standard errors, longer tenure is associated with higher 12-month buy-and-hold abnormal returns, with a positive premium present in most sample years. However, this relation is not uniformly robust: significance diminishes under two-way clustered standard errors, and disappears with a reversed sign under firm fixed effects. Overall, there is suggestive evidence that tenure information is not immediately fully priced, though the return predictability is sensitive to model specification.
+
+Heterogeneity tests reveal that the earnings quality benefit of long board tenure is more pronounced among smaller firms and marginally stronger among loss-making firms, which may reflect settings where the marginal value of internal monitoring is greater. The effect does not differ significantly by CEO tenure.
+
+This study offers practical implications for ongoing governance reforms. The findings suggest that a uniform mandate for shorter board tenure and mandatory turnover targets may be counterproductive, as it risks discarding the valuable oversight expertise accumulated through long board service. For investors, board tenure may serve as a simple, publicly available signal that helps assess earnings quality and guide investment decisions.
+
+# Research Questions and Hypothesis
+
+## Research Questions
+
+This study addresses two core research questions:
+
+*How do board tenure and board refreshment influence the earnings quality of US public firms?*
+
+*What impact do board tenure and refreshment have on firms’ future stock returns?*
+
+## Hypothesis H1
+
+### Hypothesis H1a (Entrenchment Perspective)
+
+*Average board tenure is positively associated with the absolute value of discretionary accruals, while board refreshment rate is negatively associated with the absolute value of discretionary accruals.*
+
+Extended board service gradually erodes director independence. Long-tenured directors build close social and professional bonds with senior management over time, reducing their willingness to challenge aggressive accounting practices and allowing greater earnings manipulation. The prediction is aligned with the evidence in Vafeas (2003), who shows that longer director tenure weakens the monitoring effectiveness of outside directors.
+
+### Hypothesis H1b (Expertise Perspective)
+
+*Average board tenure is negatively associated with the absolute value of discretionary accruals, while board refreshment rate is positively associated with the absolute value of discretionary accruals.*
+
+Longer-serving directors gain greater familiarity with the firm’s operations, accounting systems and managerial tendencies, enabling them to identify and curb earnings manipulation more effectively. This view is supported by Dou et al. (2015), who document that experienced directors deliver stronger oversight of financial reporting quality.
+
+### Hypothesis H1c (Non-linear Inverted U Perspective)
+
+*Average board tenure has an inverted U-shaped relationship with earnings quality, such that reporting quality first improves and then deteriorates as tenure increases.*
+
+This hypothesis integrates two competing effects: the expertise effect dominates in the early stage of tenure and enhances reporting quality, while the entrenchment effect prevails after a tenure threshold and impairs reporting quality. This non-linear relationship specification is informed by the research findings of Huang and Hilary (2018).
+
+## Hypothesis H2
+
+This study tests two competing predictions for the relation between board tenure and future stock returns, corresponding to the semi-strong form efficiency view and the market mispricing view respectively.
+
+### Hypothesis H2a (Semi-strong Efficiency Perspective)
+
+*Neither average board tenure nor board refreshment rate is associated with future abnormal stock returns.*
+
+Consistent with semi-strong form market efficiency, all publicly available information about board composition and tenure is immediately impounded into stock prices. Since director tenure and board refreshment are fully disclosed in regulatory filings, they should not predict future abnormal returns (Fama, 1970).
+
+### Hypothesis H2b (Market Underpricing Perspective)
+
+*Longer average board tenure is positively associated with future abnormal stock returns.*
+
+Investors may overweight the independence risks of extended board tenure and underweight the monitoring expertise accumulated through long service. If the market fails to fully price the earnings quality benefits of experienced directors, firms with longer board tenure will be undervalued and deliver higher abnormal returns as fundamentals are gradually realized (Livnat et al., 2021).
+
+## Hypothesis H3
+
+This section tests two competing predictions on the relation between director turnover and financial reporting quality, reflecting the trade-off between accumulated board expertise and the benefits of fresh independent oversight.
+
+### Hypothesis H3a (Expertise Disruption)
+
+*Higher director turnover rate is positively associated with the absolute value of discretionary accruals.*
+
+There are two complementary mechanisms for this prediction. First, director departures destroy accumulated firm-specific monitoring expertise. New directors take time to learn the firm’s operations, accounting systems and internal control processes, creating a temporary gap in oversight capacity that allows more earnings management. Second, high turnover can serve as an early warning signal of underlying governance problems. Directors may choose to leave the board before accounting irregularities or poor performance become public, so elevated turnover precedes deteriorating reporting quality (Fahlenbrach, Low and Stulz, 2017).
+
+### Hypothesis H3b (Independence Refreshment Perspective)
+
+*Higher director turnover rate is negatively associated with the absolute value of discretionary accruals.*
+
+Proponents of board refreshment argue that regular director turnover strengthens monitoring by bringing in new, independent directors who are free from social ties to incumbent management. Newly appointed outside directors face less pressure to conform to the status quo and have stronger incentives to build reputations as effective monitors, so they are more likely to challenge aggressive accounting practices (Vafeas, 2003).
+
+# Data and Methodology
+
+## Data Sources and Sample Cleaning
+
+This study constructs the analytical sample using four databases from Wharton Research Data Services (WRDS), covering U.S. public firms over fiscal years 2010 to 2023.
+
+```{r}
+datadir <- "data/"
+ccm <- read_csv(paste0(datadir, "ccm.csv"), col_types = cols(.default = "c"))
+directors <- read_csv(paste0(datadir, "director.csv"), col_types = cols(.default = "c"))
+msf <- read_csv(paste0(datadir, "msf.csv"), col_types = cols(.default = "c"))
+funda <- read_csv(paste0(datadir, "funda.csv"), col_types = cols(.default = "c"))
+```
+
+```{r}
+first_year <- 2010
+last_year  <- 2023
+
+winsor <- function(x, p = 0.01) {
+  q <- quantile(x, c(p, 1 - p), na.rm = TRUE)
+  pmin(pmax(x, q[1]), q[2])
+}
+```
+
+### ISS Directors Database
+
+The ISS Directors database provides director-level board composition and individual characteristics for S&P 1500 firms. Core fields include director service start date, independence classification and board committee membership.
+
+For data cleaning, duplicate observations are first removed based on CUSIP, fiscal year, and unique director identifiers. Age entries outside the range of 21 to 100 years are recoded as missing to prevent distortion of statistics. Director tenure is calculated as the fiscal year minus the director’s service start date. Observations with missing or negative tenure are dropped. Both "I" and "I-NED" codes are classified as independent directors. The director turnover rate is calculated only for firms that remain in the ISS sample in the following year, to avoid misclassifying a firm’s exit as full board turnover. The 9-year cutoff for long-tenured directors aligns with the regulatory standard established in the UK Corporate Governance Code, which identifies tenure exceeding 9 years as a circumstance that may impair director independence.
+
+```{r}
+iss <- directors %>%
+  distinct(cusip, year, director_detail_id, .keep_all = TRUE) %>%
+  mutate(
+    year = as.integer(year),
+    dirsince = as.integer(dirsince),
+    age = as.numeric(age),
+    age = if_else(between(age, 21, 100), age, NA_real_),
+    tenure = year - dirsince,
+    has_class = !is.na(classification) & classification != "ND",
+    indep = classification %in% c("I", "I-NED"),
+    audit = str_to_lower(audit_membership) %in% c("chair", "member"),
+    female = female %in% "Yes",
+    cusip8 = str_sub(cusip, 1, 8)
+  ) %>%
+  filter(!is.na(tenure), tenure >= 0)
+
+board <- iss %>%
+  group_by(cusip8, year) %>%
+  summarise(
+    avg_tenure = mean(tenure),
+    avg_tenure_ind = if (any(indep)) mean(tenure[indep]) else NA_real_,
+    avg_tenure_audit = if (any(audit)) mean(tenure[audit]) else NA_real_,
+    long_pct = mean(tenure >= 9),
+    refresh_pct = mean(dirsince >= year - 1),
+    board_size = n(),
+    indep_pct = if (any(has_class)) sum(indep) / sum(has_class) else NA_real_,
+    female_pct = mean(female),
+    avg_age = mean(age, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+next_roster <- iss %>% distinct(cusip8, year = year - 1L, director_detail_id) %>% mutate(stay = TRUE)
+firms_next  <- iss %>% distinct(cusip8, year = year - 1L)
+
+turnover <- iss %>%
+  distinct(cusip8, year, director_detail_id) %>%
+  semi_join(firms_next, by = c("cusip8", "year")) %>%
+  left_join(next_roster, by = c("cusip8", "year", "director_detail_id")) %>%
+  group_by(cusip8, year) %>%
+  summarise(turnover = mean(is.na(stay)), .groups = "drop")
+
+board <- board %>%
+  left_join(turnover, by = c("cusip8", "year")) %>%
+  filter(between(year, first_year, last_year))
+```
+
+### Compustat Fundamentals Annual Database
+
+The Compustat North America Fundamentals Annual database provides annual financial statement data for U.S. public firms. Core variables include total assets, net income, operating cash flow, sales, accounts receivable, and gross property, plant and equipment.
+
+For data cleaning, only observations denominated in U.S. dollars are retained. Rows with missing total assets are dropped, and the dataset is deduplicated by firm and fiscal year to ensure one record per firm-year. Fiscal year-end dates are imputed from fiscal year and fiscal year-end month to ensure accurate time alignment with stock return data. Financial firms (SIC 6000–6999) and utility firms (SIC 4900–4999) are excluded, as their regulated operating models result in different accrual structures from industrial firms. Shell firms with lagged total assets below $10 million are also dropped.
+
+Discretionary accruals are estimated using the modified Jones model, as specified in Dechow, Sloan and Sweeney (1995). Groups with fewer than 10 firms are excluded to avoid small-sample bias. All model inputs are winsorized at the 1st and 99th percentiles by year to mitigate bias from extreme values.
+
+```{r}
+num_vars <- c(
+  "at", "sale", "rect", "ppegt", "ib", "oancf",
+  "lt", "ceq", "csho", "prcc_f"
+)
+
+comp <- funda %>%
+  filter(indfmt == "INDL", datafmt == "STD", consol == "C", curcd == "USD") %>%
+  mutate(
+    across(all_of(num_vars), as.numeric),
+    fyear = as.integer(fyear),
+    fyr = as.integer(fyr),
+    sic = as.integer(sic),
+    sic2 = sic %/% 100,
+    datadate = ceiling_date(make_date(if_else(fyr >= 6, fyear, fyear + 1L), fyr, 1), "month") - days(1)
+  ) %>%
+  filter(!is.na(at)) %>%
+  distinct(gvkey, fyear, .keep_all = TRUE) %>%
+  arrange(gvkey, fyear) %>%
+  group_by(gvkey) %>%
+  mutate(
+    lag_at   = lag(at),
+    lag_sale = lag(sale),
+    lag_rect = lag(rect),
+    gap      = fyear - lag(fyear)) %>%
+  ungroup()
+```
+
+```{r}
+jones <- comp %>%
+  filter(
+    gap == 1,
+    lag_at >= 10,
+    !between(sic, 6000, 6999), !between(sic, 4900, 4999)
+    ) %>%
+  mutate(
+    ta = (ib - oancf) / lag_at,
+    x1 = 1 / lag_at,
+    x2 = ((sale - lag_sale) - (rect - lag_rect)) / lag_at,
+    x3 = ppegt / lag_at
+    ) %>%
+  filter(if_all(c(ta, x1, x2, x3), is.finite)) %>%
+  group_by(fyear) %>%
+  mutate(across(c(ta, x1, x2, x3), winsor)) %>%
+  ungroup()
+
+da <- jones %>%
+  group_by(sic2, fyear) %>%
+  filter(n() >= 10) %>%
+  group_modify(~ mutate(.x, da = resid(lm(ta ~ 0 + x1 + x2 + x3, data = .x)))) %>%
+  mutate(roa_m = ib / lag_at) %>%
+  arrange(roa_m, .by_group = TRUE) %>%
+  mutate(gap_prev = roa_m - lag(roa_m),
+         gap_next = lead(roa_m) - roa_m,
+         da_match = case_when(is.na(gap_prev) ~ lead(da),
+                              is.na(gap_next) ~ lag(da),
+                              gap_prev <= gap_next ~ lag(da),
+                              TRUE ~ lead(da)),
+         da_pm = da - da_match) %>%
+  ungroup() %>%
+  transmute(gvkey, fyear, da, abs_da = abs(da), abs_da_pm = abs(da_pm))
+```
+
+### CRSP Monthly Stock File
+
+The CRSP Monthly Stock File provides comprehensive monthly trading data for U.S. listed stocks, including monthly stock returns, market capitalization, and security identifiers.
+
+Raw monthly records are first deduplicated, then filtered by security type. Only U.S. domiciled common stocks are retained; preferred stocks, closed-end funds, depositary receipts and other non-common equity securities are excluded to ensure consistent return measurement across firms. The final dataset is deduplicated by stock identifier and month to guarantee one valid trading record per stock per month.
+
+```{r}
+crsp <- msf %>%
+  distinct() %>%
+  filter(
+    ShareType == "NS",
+    SecurityType == "EQTY",
+    SecuritySubType == "COM",
+    USIncFlg == "Y",
+    IssuerType %in% c("ACOR", "CORP")
+  ) %>%
+  transmute(
+    permno = as.integer(PERMNO),
+    cusip8 = CUSIP,
+    month = floor_date(ymd(MthCalDt), "month"),
+    ret = as.numeric(MthRet),
+    mcap = as.numeric(MthCap),
+    vwretd = as.numeric(vwretd)
+  ) %>%
+  distinct(permno, month, .keep_all = TRUE)
+```
+
+## Sample Construction and Variable Measurement
+
+The four databases are merged to form a firm-year analytical panel. First, ISS director data and CRSP stock data are matched via CUSIP identifiers. When one CUSIP corresponds to multiple share classes, only the issue with the largest market capitalization is retained. Second, the CRSP/Compustat Merged link table is applied to map CRSP permno identifiers to Compustat gvkey identifiers. Third, the merged dataset is deduplicated again by both firm identifier-fiscal year and CUSIP-fiscal year to ensure one unique record per firm per year.
+
+Building on the matched sample, I construct core variables for regression analysis. Earnings quality is measured by the absolute value of residuals from the modified Jones model. Future stock performance is proxied by 12-month buy-and-hold abnormal returns BHAR, calculated starting from the first month after the fiscal year end (Barber and Lyon, 1997).
+
+If a firm delists due to bankruptcy or mergers and acquisitions within the return window, or if return data are missing for any month, the BHAR observation is set to missing and excluded from subsequent analysis. While dropping firms with incomplete return data introduces a degree of bias, the sample consists predominantly of large and mid-sized listed firms with low delisting rate. This treatment therefore has a negligible impact on overall results and does not materially alter the core findings of the study.
+
+To mitigate the effect of extreme values on regression estimates, 1% two-sided winsorization is applied to all continuous variables: values below the 1st percentile and above the 99th percentile are truncated to the corresponding percentile thresholds.
+
+Table 1 below reports the number of firm-year observations retained at each stage of sample construction.
+
+```{r}
+cusip_map <- crsp %>%
+  filter(!is.na(mcap)) %>%
+  mutate(year = year(month)) %>%
+  group_by(cusip8, year, permno) %>%
+  summarise(mcap = max(mcap, na.rm = TRUE), .groups = "drop") %>%
+  group_by(cusip8, year) %>%
+  slice_max(mcap, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  select(cusip8, year, permno)
+
+board_p <- board %>% 
+  inner_join(cusip_map, by = c("cusip8", "year"))
+
+link <- ccm %>%
+  filter(LINKTYPE %in% c("LC", "LU"), LINKPRIM %in% c("P", "C")) %>%
+  transmute(
+    gvkey,
+    permno = as.integer(LPERMNO),
+    linkprim = LINKPRIM,
+    linkdt = ymd(LINKDT),
+    linkenddt = ymd(if_else(LINKENDDT == "E", "2099-12-31", LINKENDDT)))
+
+merged <- board_p %>%
+  inner_join(link, by = "permno", relationship = "many-to-many") %>%
+  inner_join(comp, by = c("gvkey", "year" = "fyear")) %>%
+  filter(
+    datadate >= linkdt,
+    datadate <= linkenddt
+  ) %>%
+  arrange(gvkey, year, linkprim) %>%
+  distinct(gvkey, year, .keep_all = TRUE) %>%
+  distinct(cusip8, year, .keep_all = TRUE) %>%
+  rename(fyear = year)
+```
+
+```{r}
+end_month <- merged %>%
+  transmute(gvkey, fyear, permno, end = floor_date(datadate, "month"))
+
+ret_win <- end_month %>%
+  inner_join(
+    crsp %>% select(permno, month, ret, mcap, vwretd),
+    by = "permno",
+    relationship = "many-to-many"
+  ) %>%
+  mutate(k = interval(end, month) %/% months(1)) %>%
+  filter(between(k, -11, 12))
+
+bhar <- ret_win %>%
+  filter(between(k, 1, 12)) %>%
+  group_by(gvkey, fyear) %>%
+  summarise(
+    n_months = sum(!is.na(ret)),
+    ret12 = prod(1 + ret) - 1,
+    mkt12 = prod(1 + vwretd) - 1,
+    car12 = sum(ret - vwretd),
+    .groups = "drop"
+  ) %>%
+  mutate(bhar = if_else(n_months == 12, ret12 - mkt12, NA_real_),
+         car  = if_else(n_months == 12, car12, NA_real_))
+
+mom <- ret_win %>%
+  filter(between(k, -11, 0)) %>%
+  group_by(gvkey, fyear) %>%
+  summarise(
+    mom = if_else(sum(!is.na(ret)) == 12, prod(1 + ret) - 1, NA_real_),
+    .groups = "drop"
+  )
+
+mcap_end <- ret_win %>%
+  filter(k == 0) %>%
+  transmute(
+    gvkey,
+    fyear,
+    mcap_end = mcap
+  )
+```
+
+```{r}
+final <- merged %>%
+  left_join(da, by = c("gvkey", "fyear")) %>%
+  left_join(
+    bhar %>% select(gvkey, fyear, bhar, car, n_months),
+    by = c("gvkey", "fyear")
+  ) %>%
+  left_join(mom, by = c("gvkey", "fyear")) %>%
+  left_join(mcap_end, by = c("gvkey", "fyear")) %>%
+  mutate(
+    size = log(at),
+    lev = lt / at,
+    roa = ib / at,
+    loss = as.integer(ib < 0),
+    sales_growth = if_else(gap == 1 & lag_sale > 0, sale / lag_sale - 1, NA_real_),
+    mtb = if_else(ceq > 0, csho * prcc_f / ceq, NA_real_),
+    bm = if_else(ceq > 0 & csho * prcc_f > 0, ceq / (csho * prcc_f), NA_real_),
+    ln_mcap = log(mcap_end)
+  ) %>%
+  filter(
+    !between(sic, 6000, 6999),
+    !between(sic, 4900, 4999)
+  )
+
+cont_vars <- c(
+  "abs_da", "da", "bhar", "mom", "size", "lev", "roa",
+  "sales_growth", "mtb", "bm", "ln_mcap", "abs_da_pm", "car"
+)
+
+final <- final %>%
+  mutate(across(all_of(cont_vars), winsor))
+
+final <- final %>%
+  select(
+    gvkey, permno, cusip8, conm, fyear, datadate, sic, sic2,
+    avg_tenure, avg_tenure_ind, avg_tenure_audit, long_pct,
+    refresh_pct, turnover, board_size, indep_pct, female_pct,
+    avg_age, abs_da, abs_da_pm, da, bhar, car, n_months, size, lev, roa, loss,
+    sales_growth, mtb, bm, ln_mcap, mom
+  )
+```
+
+```{r}
+sample_steps <- tibble(
+  Step = c("ISS firm-years, fiscal years 2010-2023",
+           "Matched to CRSP (CUSIP)",
+           "Matched to Compustat (CCM link)",
+           "Excluding financials and utilities",
+           "With non-missing absolute DA and controls",
+           "With non-missing BHAR and controls"),
+  Observations = c(nrow(board),
+                   nrow(board_p),
+                   nrow(merged),
+                   nrow(final),
+                   final %>% drop_na(abs_da, size, lev, roa, sales_growth, mtb,
+                                     board_size, indep_pct, avg_age) %>% nrow(),
+                   final %>% drop_na(bhar, ln_mcap, bm, mom, roa) %>% nrow()))
+
+saveRDS(final, paste0(datadir, "final.rds"))
+saveRDS(sample_steps, paste0(datadir, "sample_steps.rds"))
+```
+
+```{r}
+knitr::kable(
+  sample_steps,
+  caption = "Sample Selection Procedure",
+  col.names = c("Sample Selection Step", "Number of Observations"),
+  format.args = list(big.mark = ","),
+  align = c("l", "r")
+) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                full_width = FALSE, font_size = 10)
+```
+
+## Empirical Model Specification
+
+To formally test the two core hypotheses, I estimate ordinary least squares panel regressions with fixed effects.
+
+### Test of Board Tenure and Earnings Quality (Hypothesis 1)
+
+The following baseline linear specification is estimated to examine the overall relation between board tenure and earnings quality:
+
+$$
+|DA|_{i,t} = \beta_0 + \beta_1 Tenure_{i,t} + \boldsymbol{\gamma}' Controls_{i,t} + Industry\ FE + Year\ FE + \varepsilon_{i,t}
+$$
+
+**Dependent variable**:
+
+$|DA|_{i,t}$ is the absolute value of discretionary accruals for firm $i$ in fiscal year $t$, the proxy for earnings quality. Larger values of $|DA|$ indicate greater earnings management and lower financial reporting quality.
+
+**Core independent variable**:
+
+$Tenure_{i,t}$ measures average board tenure, calculated as the mean number of years each director has served on the board of firm $i$ as of year $t$.
+
+The coefficient $\beta_1$ captures the baseline linear relation between board tenure and earnings quality. A significantly positive coefficient would be consistent with the entrenchment perspective (Hypothesis H1a), while a significantly negative coefficient would support the expertise perspective (Hypothesis H1b).
+
+**Control variables**:
+
+$Controls_{i,t}$ includes standard determinants of earnings quality documented in prior literature: firm size (natural logarithm of total assets), leverage, return on assets, loss indicator (equal to 1 if net income is negative), annual sales growth, market-to-book ratio, board size, the proportion of independent directors and average director age.
+
+**Fixed effects**:
+
+I include industry fixed effects to absorb differences in accounting practices and operating models across industries, and fiscal year fixed effects to account for aggregate macroeconomic shocks common to all firms in a given year.
+
+To test the inverted U-shaped non-linear hypothesis (Hypothesis H1c), I extend the baseline model by adding a squared term of average board tenure:
+
+$$
+|DA|_{i,t} = \beta_0 + \beta_1 Tenure_{i,t} + \beta_2 Tenure_{i,t}^2 + \boldsymbol{\gamma}' Controls_{i,t} + Industry\ FE + Year\ FE + \varepsilon_{i,t}
+$$
+
+A negative and statistically significant $\beta_2$ would indicate an inverted U-shaped pattern, where earnings quality first improves and then deteriorates as board tenure increases.
+
+### Test of Board Tenure and Future Stock Returns (Hypothesis 2)
+
+The market efficiency hypothesis is first tested with a baseline linear return prediction specification:
+
+$$
+BHAR_{i,t+1} = \beta_0 + \beta_1 Tenure_{i,t} + \boldsymbol{\gamma}' Controls_{i,t} + Industry\ FE + Year\ FE + \varepsilon_{i,t+1}
+$$
+
+**Dependent variable**:
+
+$BHAR_{i,t+1}$ is the 12-month buy-and-hold abnormal return for firm $i$, measured starting from the first month following the end of fiscal year $t$.
+
+**Core independent variable**:
+
+$Tenure_{i,t}$ is defined identically to the earnings quality regression.
+
+$\beta_1$ captures the relation between board tenure and future abnormal stock returns. A statistically insignificant coefficient would be consistent with Hypothesis H2a, while a significantly positive coefficient would support Hypothesis H2b.
+
+**Control variables**:
+
+The control set follows standard asset-pricing specifications for return predictability tests. It includes the natural logarithm of fiscal year-end market capitalization, book-to-market equity ratio, prior 12-month return momentum and return on assets.
+
+Mirroring the earnings quality tests, I also estimate an extended specification with the squared tenure term to examine whether any non-linear pattern exists between board tenure and future stock returns.
+
+### Test of Director Turnover and Earnings Quality (Hypothesis 3)
+
+To examine the relation between director turnover and financial reporting quality, the following baseline linear specification is estimated:
+
+$$
+|DA|_{i,t} = \beta_0 + \beta_1 Turnover_{i,t} + \boldsymbol{\gamma}' Controls_{i,t} + Industry\ FE + Year\ FE + \varepsilon_{i,t}
+$$
+
+**Dependent variable**:
+
+$|DA|_{i,t}$ is defined identically to the board tenure earnings quality regression above, measured as the absolute value of discretionary accruals from the modified Jones model. Larger values indicate greater earnings management and lower financial reporting quality.
+
+**Core independent variable**:
+
+$Turnover_{i,t}$ is the director turnover rate for firm $i$ in fiscal year $t$, calculated as the share of directors serving on the board in year $t$ who leave the board by the end of the following fiscal year. The measure is only computed for firms that remain in the ISS sample in the subsequent year, to avoid misclassifying a firm’s index exit as full board turnover.
+
+The coefficient $\beta_1$ captures the baseline linear relation between director turnover and earnings quality. A significantly positive coefficient would be consistent with Hypothesis H3a, reflecting either disrupted monitoring expertise from director departures or adverse selection where directors exit ahead of deteriorating reporting quality. A significantly negative coefficient would support Hypothesis H3b, consistent with the view that board refreshment strengthens independence and improves oversight of financial reporting.
+
+**Control variables**:
+
+The control set is identical to the baseline earnings quality specification. It includes standard determinants of accrual quality documented in prior literature: firm size (natural logarithm of total assets), leverage, return on assets, loss indicator, annual sales growth, market-to-book ratio, board size, the proportion of independent directors and average director age.
+
+**Fixed effects**:
+
+Industry fixed effects and fiscal year fixed effects are included to absorb permanent cross-industry differences in accrual structures and common macroeconomic shocks affecting all firms in a given year, fully consistent with the specification used for board tenure tests.
+
+# Descriptive Statistics
+
+```{r}
+fig_theme <- theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.minor   = element_blank(),
+    panel.grid.major.x = element_blank(),
+    axis.title         = element_text(),
+    plot.title         = element_text(face = "bold")
+  )
+```
+
+```{r}
+
+final <- readRDS(paste0(datadir, "final.rds"))
+
+labels <- c(
+  avg_tenure       = "Average board tenure (years)",
+  avg_tenure_ind   = "Average independent director tenure",
+  avg_tenure_audit = "Average audit committee tenure",
+  long_pct         = "% directors with tenure >= 9",
+  refresh_pct      = "% new directors (joined in t or t-1)",
+  turnover         = "Director turnover rate",
+  abs_da           = "|DA| (modified Jones)",
+  da               = "Signed DA",
+  bhar             = "12-month BHAR",
+  board_size       = "Board size",
+  indep_pct        = "% independent directors",
+  female_pct       = "% female directors",
+  avg_age          = "Average director age",
+  size             = "ln(Total assets)",
+  lev              = "Leverage",
+  roa              = "ROA",
+  loss             = "Loss indicator",
+  sales_growth     = "Sales growth",
+  mtb              = "Market-to-book",
+  bm               = "Book-to-market",
+  ln_mcap          = "ln(Market cap)",
+  mom              = "Momentum (prior 12 months)",
+  abs_da_pm = "|DA| (performance-matched)",
+  car       = "12-month CAR"
+)
+vars <- names(labels)
+
+table1 <- final %>%
+  select(all_of(vars)) %>%
+  pivot_longer(everything(), names_to = "variable") %>%
+  filter(!is.na(value)) %>%
+  group_by(variable) %>%
+  summarise(
+    N = n(),
+    Mean = mean(value),
+    SD = sd(value),
+    P25 = quantile(value, 0.25),
+    Median = median(value),
+    P75 = quantile(value, 0.75),
+    Min = min(value),
+    Max = max(value),
+    .groups = "drop"
+  ) %>%
+  mutate(variable = factor(variable, levels = vars)) %>%
+  arrange(variable) %>%
+  mutate(Variable = labels[as.character(variable)], .before = 1) %>%
+  select(-variable) %>%
+  mutate(across(Mean:Max, ~ round(.x, 3)))
+
+kable(
+  table1,
+  caption = "Descriptive Statistics",
+  align = c("l", rep("r", 8)),
+  digits = 3
+) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                font_size = 9, full_width = FALSE)
+```
+
+This section presents descriptive evidence for the full analytical sample of U.S. S&P 1500 firms covering fiscal years 2010 to 2023.
+
+## Full-Sample Summary Statistics
+
+Table 2 reports summary statistics for all core variables, with a maximum of 14,643 firm-year observations across the sample period.
+
+For board tenure metrics, average board tenure is 8.79 years, with a median of 8.30 years and a standard deviation of 3.84 years. The distribution is right-skewed, driven by a subset of firms with long-serving executive directors such as founder CEOs. Average independent director tenure is 7.95 years, closely aligned with estimates in Huang and Hilary (2018). Audit committee members have the lowest average tenure at 7.38 years, reflecting routine rotation practices to preserve audit independence. The sample size for director turnover is smaller than the full sample, as the calculation requires next-year board composition data and excludes firms that drop out of the S&P 1500 index to avoid misclassification.
+
+For the two main dependent variables, absolute discretionary accruals (|DA|) have a mean of 0.045 and a median of 0.031, also exhibiting a right-skewed distribution. The 1% two-sided winsorization applied to all continuous variables mitigates estimation bias from extreme values while retaining sample size. Twelve-month buy-and-hold abnormal returns (BHAR) have a mean of -0.013 and a standard deviation of 0.352.
+
+For control variables, the loss indicator has a mean of 0.155, indicating that 15.5% of firm-year observations report negative net income. The market-to-book ratio has a mean of 4.427 and a median of 2.642, with strong right skewness driven by a small number of high-growth, high-valuation firms. Valuation ratios are set to missing for firms with negative common equity, as they lack meaningful economic interpretation in such cases.
+
+```{r}
+by_year <- final %>%
+  group_by(Year = fyear) %>%
+  summarise(
+    N = n(),
+    `Avg. tenure` = mean(avg_tenure),
+    `Long tenure %` = mean(long_pct),
+    `New director %` = mean(refresh_pct),
+    `Turnover rate` = mean(turnover, na.rm = TRUE),
+    `Indep. director %` = mean(indep_pct, na.rm = TRUE),
+    `Female director %` = mean(female_pct),
+    `|DA|` = mean(abs_da, na.rm = TRUE),
+    BHAR = mean(bhar, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(across(`Avg. tenure`:BHAR, ~ round(.x, 3)))
+```
+
+## Distribution and Time-Series Trends
+
+Figure 1 and Figure 2 document the time-series evolution and cross-sectional distribution of board tenure characteristics over the 2010–2023 sample period.
+
+Figure 1 presents annual trends for three board composition metrics. Average board tenure rises to a peak of roughly 9.3 years in 2014 and declines steadily to 8.03 years by 2023. The share of directors with tenure of 9 years or more follows a broadly parallel pattern, peaking around 2014 and declining in subsequent years. The share of newly appointed directors increases from 9.7% in 2010 to 14.7% in 2016, then fluctuates between 13% and 15% for the remainder of the sample period, standing at 13.1% in 2023. This overall shift toward shorter average tenure and higher board refreshment in the early-to-mid sample years may reflect stricter independence standards and rising investor attention to board diversity.
+
+Figure 2 plots the cross-sectional distribution of firm-level average board tenure. The distribution is concentrated in the 5–12 year range, with the dashed vertical line marking the 9-year threshold used to identify long-tenured directors. The long right tail extending beyond 20 years confirms the right-skewed pattern documented in the summary statistics.
+
+```{r}
+trend <- final %>%
+  group_by(fyear) %>%
+  summarise(`Average tenure (years)`          = mean(avg_tenure),
+            `% directors with tenure >= 9`   = 100 * mean(long_pct),
+            `% new directors`                 = 100 * mean(refresh_pct),
+            .groups = "drop") %>%
+  pivot_longer(-fyear, names_to = "measure", values_to = "value") %>%
+  mutate(measure = fct_inorder(measure))  
+
+ggplot(trend, aes(fyear, value)) +
+  geom_line(colour = "#0066cc", linewidth = 0.7) +
+  geom_point(colour = "#0066cc", size = 2) +
+  facet_wrap(~ measure, scales = "free_y") +
+  scale_x_continuous(breaks = seq(2010, 2023, 4)) +
+  labs(
+    title = "Figure 1. Annual Trends in Board Composition",
+    x = "Fiscal year",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(colour = "grey90", linewidth = 0.3),
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 11),
+    strip.text = element_text(face = "plain", size = 9),
+    axis.text = element_text(colour = "grey20"),
+    axis.title = element_text(colour = "grey10")
+  )
+
+ggplot(final, aes(avg_tenure)) +
+  geom_histogram(binwidth = 1, boundary = 0, 
+                 fill = "#cce0f5", colour = "#0066cc", linewidth = 0.4) +
+  geom_vline(xintercept = 9, linetype = "dashed", 
+             colour = "grey50", linewidth = 0.6) +
+  labs(
+    title = "Figure 2. Distribution of Average Board Tenure",
+    x = "Average tenure (years)",
+    y = "Firm-years"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(colour = "grey90", linewidth = 0.4),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    axis.text = element_text(colour = "grey20"),
+    axis.title = element_text(colour = "grey10")
+  )
+```
+
+## Univariate Portfolio Sorts
+
+Table 3 presents results from univariate sorts, where firms are ranked into five quintiles by average board tenure each fiscal year.
+
+Mean absolute discretionary accruals fall from 0.052 in the shortest-tenure quintile to 0.040 in the longest-tenure quintile. Mean BHAR increases from -0.028 in the bottom quintile to 0.001 in the top quintile.
+
+These univariate patterns align differently with the two sets of hypotheses. For absolute discretionary accruals, the overall downward pattern across tenure quintiles is consistent with the expertise hypothesis (H1b), as longer board tenure corresponds to lower earnings management. For subsequent stock returns, average BHAR rises monotonically across tenure quintiles. This raw positive correlation is inconsistent with Hypothesis H2a, which predicts no relation between tenure and future abnormal returns under semi-strong form market efficiency, and provides preliminary univariate support for Hypothesis H2b.
+
+The table also shows that firms in the longest-tenure quintile have the smallest average firm size among the five groups.
+
+Note that these results are derived from univariate portfolio sorts without controlling for other firm characteristics; formal multivariate tests are provided in the following sections.
+
+```{r}
+quint <- final %>%
+  group_by(fyear) %>%
+  mutate(tenure_q = ntile(avg_tenure, 5)) %>%
+  ungroup()
+
+table3 <- quint %>%
+  group_by(Quintile = tenure_q) %>%
+  summarise(
+    N = n(),
+    `Avg. board tenure` = mean(avg_tenure),
+    `Mean |DA|` = mean(abs_da, na.rm = TRUE),
+    `Mean BHAR` = mean(bhar, na.rm = TRUE),
+    `Mean firm size` = mean(size),
+    .groups = "drop"
+  ) %>%
+  mutate(across(`Avg. board tenure`:`Mean firm size`, ~ round(.x, 3)))
+
+kable(
+  table3,
+  caption = "Univariate Sorts by Board Tenure Quintiles",
+  align = c("r", rep("r", 4)),
+  digits = 3
+) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                full_width = FALSE, font_size = 9)
+```
+
+# Main Results
+
+```{r, results = 'asis'}
+final <- final %>%
+  arrange(gvkey, fyear) %>%
+  group_by(gvkey) %>%
+  mutate(
+    tenure_sq   = avg_tenure^2,
+    lag_tenure  = if_else(fyear - lag(fyear) == 1, lag(avg_tenure), NA_real_),
+    abs_da_next = if_else(lead(fyear) - fyear == 1, lead(abs_da), NA_real_),
+    roa_next    = if_else(lead(fyear) - fyear == 1, lead(roa), NA_real_),
+    lag_turnover = if_else(fyear - lag(fyear) == 1, lag(turnover), NA_real_)) %>%
+  ungroup()
+
+ctrl_da   <- "size + lev + roa + loss + sales_growth + mtb + board_size + indep_pct + avg_age"
+ctrl_bhar <- "ln_mcap + bm + mom + roa"
+fe_ind    <- "factor(sic2) + factor(fyear)"
+fe_firm   <- "factor(gvkey) + factor(fyear)"
+
+reg <- function(y, x, ctrl, fe = fe_ind, data = final) {
+  f <- as.formula(paste(y, "~", x, "+", ctrl, "+", fe))
+  m <- lm(f, data = data)
+  m$call$formula <- f
+  m
+}
+
+cl_se <- function(m, cluster = ~ gvkey) {
+  sqrt(diag(vcovCL(m, cluster = cluster, fix = TRUE)))
+}
+
+labels <- c(
+  avg_tenure          = "Board tenure",
+  tenure_sq           = "Board tenure squared",
+  long_pct            = "% directors with tenure >= 9",
+  refresh_pct         = "% new directors",
+  turnover            = "Director turnover",
+  avg_tenure_ind      = "Independent director tenure",
+  lag_tenure          = "Board tenure (t-1)",
+  small               = "Small firm",
+  `avg_tenure:small`  = "Board tenure x Small firm",
+  `avg_tenure:loss`   = "Board tenure x Loss",
+  ceo_long            = "Long-tenured CEO",
+  `avg_tenure:ceo_long` = "Board tenure x Long-tenured CEO",
+  size                = "ln(Total assets)",
+  lev                 = "Leverage",
+  roa                 = "ROA",
+  loss                = "Loss",
+  sales_growth        = "Sales growth",
+  mtb                 = "Market-to-book",
+  board_size          = "Board size",
+  indep_pct           = "% independent directors",
+  avg_age             = "Average director age",
+  ln_mcap             = "ln(Market cap)",
+  bm                  = "Book-to-market",
+  mom                 = "Momentum",
+  lag_turnover = "Director turnover (t-1)",
+  abs_da = "|DA| (t)"
+)
+
+reg_table <- function(models, title, dep, lines, col_labels = NULL,
+                      se = lapply(models, cl_se), label = "") {
+  
+  n_mod <- length(models)
+  
+  if (is.null(col_labels)) col_labels <- paste0("(", seq_len(n_mod), ")")
+  if (length(dep) == 1) dep <- rep(dep, n_mod)
+  
+  used <- unique(unlist(lapply(models, function(m) names(coef(m)))))
+  used <- used[!grepl("factor\\(|Intercept", used)]
+  stopifnot(all(used %in% names(labels)))
+  
+  shown <- names(labels)[names(labels) %in% used]
+  
+  add_stars <- function(est, p) {
+    stars <- case_when(
+      p < 0.01 ~ "***",
+      p < 0.05 ~ "**",
+      p < 0.1  ~ "*",
+      TRUE    ~ ""
+    )
+    paste0(sprintf("%.4f", est), stars)
+  }
+  
+  coef_list <- map2(models, se, function(m, se_vec) {
+    est <- coef(m)
+    pvals <- 2 * pnorm(abs(est / se_vec), lower.tail = FALSE)
+    tibble(
+      term = names(est),
+      est  = add_stars(est, pvals),
+      se   = paste0("(", sprintf("%.4f", se_vec), ")")
+    )
+  })
+  
+  tab <- tibble(term = shown)
+  for (i in seq_len(n_mod)) {
+    tmp <- coef_list[[i]] %>%
+      pivot_longer(-term, names_to = "type", values_to = paste0("col", i))
+    
+    tab <- tab %>%
+      left_join(tmp %>% filter(type == "est") %>% select(-type), by = "term") %>%
+      rename_with(~ paste0("col", i, "_est"), .cols = all_of(paste0("col", i)))
+    
+    tab <- tab %>%
+      left_join(tmp %>% filter(type == "se") %>% select(-type), by = "term") %>%
+      rename_with(~ paste0("col", i, "_se"), .cols = all_of(paste0("col", i)))
+  }
+  
+  tab <- tab %>%
+    mutate(across(starts_with("col"), ~ replace_na(.x, ""))) %>%
+    mutate(Variable = labels[term], .before = 1) %>%
+    select(-term)
+  
+  header_row <- tibble(Variable = "Dependent variable:")
+  for (i in seq_len(n_mod)) {
+    header_row[[paste0("col", i, "_est")]] <- dep[i]
+    header_row[[paste0("col", i, "_se")]]  <- ""
+  }
+  tab <- bind_rows(header_row, tab)
+  
+  note_rows <- map_dfr(seq_along(lines), function(j) {
+    row <- tibble(Variable = lines[[j]][1])
+    for (i in seq_len(n_mod)) {
+      row[[paste0("col", i, "_est")]] <- lines[[j]][i + 1]
+      row[[paste0("col", i, "_se")]]  <- ""
+    }
+    row
+  })
+  tab <- bind_rows(tab, note_rows)
+  
+  star_note <- tibble(Variable = "* p<0.1; ** p<0.05; *** p<0.01")
+  for (i in seq_len(n_mod)) {
+    star_note[[paste0("col", i, "_est")]] <- ""
+    star_note[[paste0("col", i, "_se")]]  <- ""
+  }
+  tab <- bind_rows(tab, star_note)
+  
+  total_cols <- 1 + 2 * n_mod
+  col_names <- rep("", total_cols)
+  header_spans <- setNames(c(1, rep(2, n_mod)), c(" ", col_labels))
+  
+  kable(tab,
+        col.names = col_names,
+        align = c("l", rep("r", 2 * n_mod)),
+        caption = title,
+        escape = FALSE,
+        format = "html") %>%
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                  full_width = FALSE, font_size = 10) %>%
+    add_header_above(header_spans) %>%
+    column_spec(1, bold = TRUE) %>%
+    row_spec(nrow(tab), italic = TRUE, font_size = 9)
+}
+
+
+
+
+
+
+
+fe_rows <- function(k, industry = "Yes", firm = "No", cluster = "Firm") {
+  list(c("Industry FE", rep(industry, length.out = k)),
+       c("Firm FE",     rep(firm,     length.out = k)),
+       c("Year FE",     rep("Yes",    length.out = k)),
+       c("Cluster",     rep(cluster,  length.out = k)))
+}
+```
+
+## Board Tenure and Earnings Quality (H1)
+
+```{r, results = 'asis'}
+da1 <- reg("abs_da", "avg_tenure",             ctrl_da)
+da2 <- reg("abs_da", "avg_tenure + tenure_sq", ctrl_da)
+da3 <- reg("abs_da", "long_pct",               ctrl_da)
+da4 <- reg("abs_da", "refresh_pct",            ctrl_da)
+models_da <- list(da1, da2, da3, da4)
+reg_table(models_da,
+          title = "Board Tenure and Absolute Discretionary Accruals",
+          dep   = "|DA|",
+          lines = fe_rows(4))
+```
+
+Table 4 presents regression results for Hypothesis 1, with absolute discretionary accruals (|DA|) as the dependent variable.
+
+Column (1) reports the linear specification using average board tenure as the core independent variable. The coefficient on average board tenure is -0.0008 and statistically significant at the 1% level, indicating that longer board tenure is associated with lower |DA| and higher earnings quality. This finding supports the expertise perspective (Hypothesis H1b): long-serving directors develop deeper familiarity with the firm’s operations and managerial patterns, which strengthens their oversight capacity and curbs earnings management more effectively. Economically, a one-standard-deviation increase in average board tenure (3.84 years) reduces |DA| by approximately 0.0029, equivalent to 6.5% of the sample mean of |DA|, representing a non-trivial magnitude. For reference, the loss dummy is associated with a 0.024 increase in |DA| in this specification, meaning the tenure effect is roughly one-eighth the size of the loss effect.
+
+Column (2) adds the squared term of board tenure to test the inverted U-shaped non-linear hypothesis (H1c). The quadratic term is statistically insignificant, and the linear term also loses significance due to severe multicollinearity between tenure and its square, which inflates standard errors for both terms. This does not imply that board tenure has no effect on earnings quality; for a clearer view of the functional form, readers may refer to the categorical tenure bin estimates in Figure 3.
+
+This result differs from the finding of Huang and Hilary (2018). One plausible explanation for the divergence is the different economic scope of the dependent variables. Tobin’s Q used by Huang and Hilary (2018) captures overall firm value, which is shaped by multiple channels including monitoring efficiency and entrenchment effects. In contrast, |DA| focuses narrowly on earnings reporting quality. It is possible that within the observed sample range, the expertise effect consistently dominates for financial reporting, and any independence impairment from entrenchment has not yet translated into measurably worse earnings quality.
+
+Columns (3) and (4) use alternative board metrics to verify robustness. Column (3) replaces average tenure with the share of directors with tenure of 9 years or more; the coefficient is -0.0070 and significant at the 1% level, confirming that a higher share of long-serving directors is associated with better earnings quality. Column (4) uses the share of newly appointed directors, which yields a positive and significant coefficient at the 5% level: greater board refreshment corresponds to larger discretionary accruals.
+
+```{r}
+final <- final %>%
+  mutate(
+    ten_bin = cut(
+      avg_tenure,
+      breaks = c(0, 4, 6, 8, 10, 12, 14, Inf),
+      right = FALSE,
+      labels = c("<4", "4-6", "6-8", "8-10", "10-12", "12-14", ">=14")
+      )
+    )
+
+m_bin <- reg("abs_da", "ten_bin", ctrl_da)
+ct    <- coeftest(m_bin, vcov = vcovCL(m_bin, cluster = ~ gvkey))
+
+bins <- tibble(term = rownames(ct), est = ct[, 1], se = ct[, 2]) %>%
+  filter(str_detect(term, "ten_bin")) %>%
+  mutate(bin = str_remove(term, "ten_bin")) %>%
+  add_row(bin = "<4", est = 0, se = 0, .before = 1) %>%
+  mutate(bin = factor(bin, levels = levels(final$ten_bin)))
+
+ggplot(bins, aes(bin, est)) +
+  geom_hline(yintercept = 0, colour = "grey60", linewidth = 0.6) +
+  geom_errorbar(aes(ymin = est - 1.96 * se, ymax = est + 1.96 * se),
+                width = 0.18, colour = "#0066cc", linewidth = 0.7) +
+  geom_point(colour = "#0066cc", size = 3) +
+  labs(
+    title = "Figure 3. Absolute DA by Board Tenure Group",
+    subtitle = "Coefficients relative to tenure < 4 years, with 95% confidence intervals",
+    x = "Average board tenure (years)",
+    y = "Difference in absolute DA"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(colour = "grey90", linewidth = 0.4),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5, size = 9),
+    axis.text = element_text(colour = "grey20"),
+    axis.title = element_text(colour = "grey10")
+  )
+```
+
+Figure 3 further illustrates the tenure-earnings quality relation using categorical tenure bins. Each point plots the coefficient on the corresponding tenure group dummy from a regression with the full set of controls, industry fixed effects and year fixed effects, and vertical bars represent 95% confidence intervals. All tenure groups carry negative coefficients relative to the short-tenure baseline, indicating that longer board tenure is universally associated with lower absolute discretionary accruals. For all groups with average tenure of 6 years or more, the confidence intervals lie entirely below zero, confirming statistical significance at the 5% level. The graphical evidence is consistent with the insignificant quadratic term in the baseline regression, and jointly supports a linear interpretation of the tenure-earnings quality relation.
+
+## Board Tenure and Future Stock Returns (H2)
+
+```{r, results = 'asis'}
+bh1 <- reg("bhar", "avg_tenure",             ctrl_bhar)
+bh2 <- reg("bhar", "avg_tenure + tenure_sq", ctrl_bhar)
+bh3 <- reg("bhar", "long_pct",               ctrl_bhar)
+bh4 <- reg("bhar", "refresh_pct",            ctrl_bhar)
+models_bhar <- list(bh1, bh2, bh3, bh4)
+reg_table(models_bhar,
+          title = "Board Tenure and Future Stock Returns",
+          dep   = "BHAR (t+1)",
+          lines = fe_rows(4))
+```
+
+Table 5 reports regression results for Hypothesis 2, where the dependent variable is 12-month buy-and-hold abnormal returns (BHAR).
+
+Column (1) shows that the coefficient on average board tenure is 0.0019 and statistically significant at the 5% level under firm-clustered standard errors. This baseline estimate runs counter to the prediction of Hypothesis H2a, which posits no relation between publicly disclosed board tenure and future abnormal returns under semi-strong form market efficiency. Instead, the positive and significant coefficient provides preliminary support for Hypothesis H2b, which predicts a positive return premium for firms with longer-tenured boards due to investor underpricing of monitoring expertise. However, this finding should be interpreted with caution, as Section 6.2 further tests its robustness and shows that the relation is not stable across all empirical specifications.
+
+Column (2) adds the quadratic term of tenure. The squared term is again statistically insignificant, indicating no robust non-linear relation between board tenure and future returns, consistent with the earnings quality results.
+
+Columns (3) and (4) report results for alternative tenure metrics. The share of directors with tenure of 9 years or more yields a positive coefficient significant at the 5% level, broadly aligned with the baseline pattern. The coefficient on new director share is negative but statistically insignificant, suggesting board refreshment has limited predictive power for future returns.
+
+Notably, the coefficient on market capitalization is significantly positive across all specifications, which contrasts with the small firm premium in asset pricing research. This pattern is driven by sample composition, which consists of S&P 1500 constituents, predominantly large and mid-sized listed firms. One plausible explanation is that large-cap stocks tended to outperform small-cap stocks in the U.S. equity market over the 2010-2023 sample period, which contributes to the positive size coefficient observed in this sample.
+
+```{r}
+port_year <- final %>%
+  filter(!is.na(bhar)) %>%
+  group_by(fyear) %>%
+  mutate(q = ntile(avg_tenure, 5)) %>%
+  group_by(fyear, q) %>%
+  summarise(bhar = mean(bhar), .groups = "drop") %>%
+  pivot_wider(names_from = q, values_from = bhar, names_prefix = "Q") %>%
+  mutate(Q5_Q1 = Q5 - Q1)
+
+ggplot(port_year, aes(fyear, Q5_Q1)) +
+  geom_col(fill = "#0066cc", width = 0.7) +
+  geom_hline(yintercept = 0, colour = "grey60", linewidth = 0.6) +
+  geom_hline(yintercept = mean(port_year$Q5_Q1), linetype = "dashed", colour = "grey50", linewidth = 0.6) +
+  scale_x_continuous(breaks = seq(2010, 2023, 2)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Figure 4. Long-tenure minus short-tenure portfolio BHAR",
+    subtitle = "Highest minus lowest tenure quintile; dashed line = 14-year average",
+    x = "Fiscal year",
+    y = "BHAR difference (Q5 − Q1)"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(colour = "grey90", linewidth = 0.4),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5, size = 9),
+    axis.text = element_text(colour = "grey20"),
+    axis.title = element_text(colour = "grey10")
+  )
+```
+
+Figure 4 further illustrates the time-series pattern of the tenure return premium, plotting the annual BHAR difference between the highest and lowest board tenure quintiles. The dashed line marks the 14-year average spread across the sample period. The long-tenure return premium is positive in most years, with only a small number of years recording negative values. The effect is most prominent in 2014 and the 2022-2023 period, and briefly turns negative around 2012 and 2020. This evidence confirms that the return predictability of board tenure is not driven by a handful of outlier years. The persistently positive average spread further corroborates the finding: public board tenure information is not immediately arbitraged away by the market, and delivers positive abnormal returns across most market environments.
+
+```{r, results = 'asis'}
+port_year %>%
+  pivot_longer(-fyear, names_to = "Portfolio", values_to = "bhar") %>%
+  group_by(Portfolio) %>%
+  summarise(`Mean BHAR`      = sprintf("%.3f", mean(bhar)),
+            `t-stat`         = sprintf("%.2f", t.test(bhar)$statistic),
+            `Years positive` = paste0(sum(bhar > 0), " / ", n()),
+            .groups = "drop") %>%
+  mutate(Portfolio = recode(Portfolio, Q5_Q1 = "Q5 - Q1")) %>%
+  kbl(caption = "Mean BHAR of Board Tenure Quintile Portfolios, 2010--2023",
+      align = "lrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                full_width = FALSE)
+```
+
+Table 6 complements the time-series evidence in Figure 4 by reporting full-sample average BHAR, t-statistics, and the count of positive-return years for each tenure-sorted quintile.
+
+Average BHAR rises across the five tenure quintiles, with the shortest-tenure group posting negative average abnormal returns and the longest-tenure group near zero. The long-short portfolio (longest minus shortest tenure quintile) delivers an average annual BHAR of 3.2% with a t-statistic of 2.20, and generates positive returns in 10 out of 14 sample years. These univariate results show that the positive cross-sectional relation between board tenure and future returns is not concentrated in only a few extreme years, but they do not account for standard return predictors such as size and book-to-market. The robustness of this pattern is further examined in multivariate specifications in Section 6.2.
+
+## Director Turnover and Earnings Quality (H3)
+
+```{r, results = 'asis'}
+t1 <- reg("abs_da", "turnover", ctrl_da)
+t2 <- reg("abs_da_next", "turnover + abs_da", ctrl_da)
+t3 <- reg("abs_da","turnover + avg_tenure",ctrl_da)
+t4 <- reg("bhar", "lag_turnover", ctrl_bhar)
+
+reg_table(list(t1, t2, t3, t4),
+          title = "Director Turnover, Earnings Quality and Future Returns",
+          dep   = c("|DA|", "|DA| (t+1)", "|DA|", "BHAR (t+1)"),
+          lines = fe_rows(4))
+```
+
+Table 7 presents baseline regression results for the relation between director turnover and firm outcomes, covering both financial reporting quality and future stock returns.
+
+Column (1) reports the baseline specification with contemporaneous absolute discretionary accruals as the dependent variable. The coefficient on director turnover is 0.0106, positive and statistically significant at the 1% level. This indicates that higher board turnover is associated with larger discretionary accruals and lower earnings quality. The baseline result is consistent with Hypothesis H3a: director departures destroy accumulated firm-specific monitoring expertise and create temporary gaps in oversight capacity, which allows for greater earnings management.
+
+Column (2) uses one-year-ahead |DA| as the outcome variable to address reverse causality concerns. The coefficient on turnover remains positive and significant at the 1% level, with an even larger magnitude of 0.0216. This confirms the temporal ordering of the relation: turnover precedes the deterioration in reporting quality, which reduces the likelihood that the result is driven by directors leaving after accounting problems have already emerged.
+
+Column (3) adds average board tenure as an additional control to isolate the independent effect of turnover from the effect of overall tenure levels. The coefficient on director turnover stays positive and significant at the 5% level, while the coefficient on average board tenure remains significantly negative. This shows that the turnover effect is not merely a reflection of shorter average tenure. Even holding average tenure constant, higher turnover itself is still associated with worse earnings quality, consistent with the idea that board disruption imposes a separate cost beyond tenure composition.
+
+Column (4) examines the market pricing implication of director turnover. The coefficient on turnover is negative but statistically insignificant at conventional levels, indicating that director turnover does not reliably predict one-year-ahead abnormal returns. This null result is broadly consistent with semi-strong form market efficiency, as publicly disclosed turnover information does not generate a robust return premium or discount.
+
+Overall, the baseline evidence supports Hypothesis H3a for earnings quality: higher director turnover is associated with lower financial reporting quality, and the relation holds after adjusting for time ordering and controlling for average tenure level. However, as shown in the following robustness section, this turnover-earnings quality relation weakens substantially under more rigorous empirical specifications, so it should be interpreted more cautiously than the well-established average tenure result.
+
+# Robustness Checks
+
+This section verifies the reliability of the baseline findings, covering alternative variable definitions, endogeneity mitigation, model specification adjustments and standard error clustering methods.
+
+## Robustness of the Tenure-Earnings Quality Relation
+
+```{r, results = 'asis'}
+r1 <- reg("abs_da_pm", "avg_tenure", ctrl_da)
+r2 <- reg("abs_da", "avg_tenure_ind", ctrl_da)
+r3 <- reg("abs_da", "lag_tenure", ctrl_da)
+r4 <- reg("abs_da_next", "avg_tenure", ctrl_da)
+r5 <- reg("abs_da", "avg_tenure", ctrl_da, fe = fe_firm)
+r6 <- reg("abs_da", "avg_tenure", ctrl_da)
+
+models_r <- list(r1, r2, r3, r4, r5, r6)
+se_r <- list(
+  cl_se(r1), cl_se(r2), cl_se(r3), cl_se(r4), cl_se(r5),
+  cl_se(r6, cluster = ~ gvkey + fyear)
+)
+
+reg_table(
+  models_r,
+  se = se_r,
+  title = "Robustness Tests for Board Tenure and Absolute Discretionary Accruals",
+  dep = c("|DA| (perf.-matched)", "|DA|", "|DA|", "|DA| (t+1)", "|DA|", "|DA|"),
+  lines = fe_rows(6,
+                  industry = c("Yes", "Yes", "Yes", "Yes", "No", "Yes"),
+                  firm     = c("No", "No", "No", "No", "Yes", "No"),
+                  cluster  = c(rep("Firm", 5), "Firm + Year")),
+  col_labels = c("Perf.-matched", "Indep.", "Lagged", "Next year", "Firm FE", "Two-way")
+)
+```
+
+Table 8 reports robustness tests for the relation between board tenure and absolute discretionary accruals. Across all six specifications, the coefficient on board tenure is consistently negative. Five of the six estimates remain statistically significant, with the performance-matched accrual measure in column (1) being the only exception.
+
+Column (1) replaces the standard modified Jones |DA| with performance-matched discretionary accruals, following the methodology of Kothari, Leone and Wasley (2005). This measure subtracts the discretionary accruals of a matched firm with the closest return on assets in the same industry and fiscal year, designed to remove the mechanical effect of firm performance on accrual levels. The coefficient on board tenure retains its negative sign but falls to -0.0004, roughly half the magnitude of the baseline estimate, and is no longer statistically significant.
+
+Two interpretations may explain this attenuation, and the available data cannot definitively distinguish between them. First, longer-tenured firms tend to have higher profitability. The correlation between board tenure and ROA is 0.10, as shown in the correlation matrix in the Appendix, so the baseline result may partly reflect performance differences rather than pure board monitoring effects. Second, performance-matched DA is constructed as the difference between two estimated residuals, which introduces additional measurement noise. The standard deviation of performance-matched |DA| is 0.073, compared with 0.046 for the standard absolute DA measure, reducing statistical power to detect the effect. Overall, this test indicates that the tenure-earnings quality result is somewhat sensitive to the choice of accrual measure.
+
+Column (2) uses average independent director tenure as an alternative tenure measure. The coefficient remains significantly negative at the 1% level, verifying that the oversight benefit of long tenure is not limited to executive directors and holds for independent board members as well.
+
+Columns (3) and (4) address reverse causality concerns. Column (3) employs one-year lagged board tenure as the core explanatory variable, and the negative effect remains significant at the 1% level. Column (4) uses one-year-ahead |DA| as the dependent variable, and the result stays robust. Both specifications measure tenure prior to earnings outcomes, which supports a temporal ordering running from tenure to reporting quality. Yet they only partially alleviate reverse causality concerns: board tenure has a serial correlation of about 0.93, so lagged tenure is nearly identical to current tenure in the cross section.
+
+Column (5) incorporates firm fixed effects to absorb time-invariant firm heterogeneity. The coefficient on board tenure remains negative and statistically significant at the 1% level, indicating that the result is not driven by permanent unobserved firm characteristics. Notably, the coefficient’s absolute magnitude is larger under firm fixed effects (-0.0012) than in the baseline specification. Column (6) adopts two-way clustered standard errors at the firm and fiscal year level to account for both serial correlation within firms and cross-sectional correlation across firms, and the 1% statistical significance remains unchanged.
+
+```{r, results = 'asis'}
+spec <- list(
+  "Main model" = list(m = reg("abs_da", "avg_tenure", ctrl_da), x = "avg_tenure", cl = ~ gvkey),
+  "Performance-matched DA" = list(m = reg("abs_da_pm", "avg_tenure", ctrl_da), x = "avg_tenure", cl = ~ gvkey),
+  "Independent directors only" = list(m = reg("abs_da", "avg_tenure_ind", ctrl_da), x = "avg_tenure_ind", cl = ~ gvkey),
+  "Lagged tenure (t-1)" = list(m = reg("abs_da", "lag_tenure", ctrl_da), x = "lag_tenure", cl = ~ gvkey),
+  "Next-year absolute DA as outcome" = list(m = reg("abs_da_next", "avg_tenure", ctrl_da), x = "avg_tenure", cl = ~ gvkey),
+  "Firm fixed effects" = list(m = reg("abs_da", "avg_tenure", ctrl_da, fe = fe_firm), x = "avg_tenure", cl = ~ gvkey),
+  "Two-way clustered SE" = list(m = reg("abs_da", "avg_tenure", ctrl_da), x = "avg_tenure", cl = ~ gvkey + fyear)
+)
+
+coef_one <- function(s) {
+  ct <- coeftest(s$m, vcov = vcovCL(s$m, cluster = s$cl, fix = TRUE))
+  tibble(est = ct[s$x, 1], se = ct[s$x, 2])
+}
+robust <- map_dfr(spec, coef_one, .id = "model") %>%
+  mutate(model = fct_rev(fct_inorder(model)),
+         main  = model == "Main model")
+
+ggplot(robust, aes(est, model, colour = main)) +
+  geom_vline(xintercept = 0, colour = "grey60", linewidth = 0.6) +
+  geom_errorbar(aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se), 
+                width = 0.2, linewidth = 0.5, orientation = "y") +
+  geom_point(size = 2.5) +
+  scale_colour_manual(values = c(`TRUE` = "#0066cc", `FALSE` = "grey35"), guide = "none") +
+  labs(
+    title = "Figure 5. Robustness of the Board Tenure Coefficient",
+    x = "Coefficient on board tenure (with 95% confidence interval)",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_blank(),
+    panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3),
+    plot.title = element_text(face = "bold", hjust = 0),
+    axis.text = element_text(colour = "grey20"),
+    axis.title = element_text(colour = "grey10")
+  )
+```
+
+Figure 5 visually summarizes the board tenure coefficient across all six robustness specifications, with the baseline model highlighted in blue and horizontal bars representing 95% confidence intervals. All point estimates are negative and lie to the left of the zero reference line, confirming that the negative relation holds consistently across every alternative setup. This graphical evidence corroborates the results in Table 8, and jointly demonstrates that the baseline finding is not sensitive to variable measurement, model specification or standard error clustering choices.
+
+## Robustness of the Tenure-Return Relation
+
+```{r, results = 'asis'}
+s1 <- reg("bhar", "avg_tenure", ctrl_bhar)
+s2 <- reg("bhar", "lag_tenure", ctrl_bhar)
+s3 <- reg("car", "avg_tenure", ctrl_bhar)
+s4 <- reg("bhar", "avg_tenure", ctrl_bhar, fe = fe_firm)
+
+models_s <- list(s1, s2, s3, s3, s4)
+se_s <- list(
+  cl_se(s1, cluster = ~ gvkey + fyear), cl_se(s2), cl_se(s3),
+  cl_se(s3, cluster = ~ gvkey + fyear), cl_se(s4)
+)
+reg_table(
+  models_s,
+  se = se_s,
+  title = "Robustness Tests for Board Tenure and Future Stock Returns",
+  dep = c("BHAR (t+1)", "CAR (t+1)", "BHAR (t+1)"),
+  lines = fe_rows(5,
+                  industry = c("Yes", "Yes", "Yes", "Yes", "No"),
+                  firm = c("No", "No", "No", "No", "Yes"),
+                  cluster = c("Firm + Year", "Firm", "Firm", "Firm + Year", "Firm")),
+  col_labels = c("Two-way", "Lagged", "CAR", "CAR two-way", "Firm FE")
+)
+```
+
+Table 9 presents robustness tests for the predictive relation between board tenure and future stock returns, covering alternative standard error specifications, lagged explanatory variables, alternative return metrics, and firm fixed effects.
+
+Column (1) re-estimates the baseline BHAR specification with two-way clustered standard errors by firm and fiscal year, to account for both serial correlation within firms and cross-sectional correlation driven by common market-wide shocks. The coefficient on board tenure remains positive at 0.0019, but is no longer statistically significant at conventional levels. This indicates that the baseline significance is partly driven by uncorrected cross-sectional correlation in annual returns, and the return relation is sensitive to the choice of standard error specification.
+
+Column (2) uses one-year lagged board tenure as the core independent variable to address reverse causality concerns. The coefficient remains positive at 0.0018 and significant at the 5% level. However, this test does not fully rule out reverse causality, given the very high serial correlation of board tenure. It only provides suggestive evidence on the temporal ordering of the relation.
+
+Columns (3) and (4) use 12-month cumulative abnormal returns (CAR) as an alternative measure of abnormal performance, to verify whether the result depends on the compounded buy-and-hold return construction. Unlike BHAR which compounds monthly returns multiplicatively, CAR sums monthly abnormal returns directly over the estimation window. Column (3) reports the baseline CAR specification with firm-clustered standard errors. The coefficient on board tenure is 0.0015 and statistically significant at the 5% level, which is quantitatively close to the baseline BHAR estimate. Column (4) applies two-way clustered standard errors to the CAR specification. Consistent with the BHAR results, the coefficient drops to insignificance once cross-sectional correlation is accounted for. This shows that both the baseline positive association and its sensitivity to clustering choices are reproduced across different return metrics.
+
+Column (5) incorporates firm fixed effects to absorb all time-invariant firm characteristics that may correlate with both board tenure and stock returns. The coefficient on board tenure reverses sign from positive to negative (-0.0021) and remains statistically insignificant. Board tenure is highly stable within firms, with a serial correlation of approximately 0.93, so the fixed effects specification relies only on within-firm variation in tenure. This suggests that the positive tenure-return relation comes mainly from cross-sectional differences across firms.
+
+Taken together, the positive cross-sectional association between board tenure and future returns is not robust under two-way clustered standard errors and firm fixed effects, and we cannot reject Hypothesis H2b.
+
+## Robustness of the Turnover-Earnings Quality Relation
+
+```{r, results = 'asis'}
+u1 <- reg("abs_da",    "turnover", ctrl_da)
+u2 <- reg("abs_da",    "turnover", ctrl_da, fe = fe_firm)
+u3 <- reg("abs_da_pm", "turnover", ctrl_da)
+
+reg_table(list(u1, u2, u3),
+          se = list(
+            cl_se(u1, cluster = ~ gvkey + fyear),
+            cl_se(u2),
+            cl_se(u3)
+          ),
+          title = "Robustness Tests for Director Turnover and Absolute Discretionary Accruals",
+          dep   = c("|DA|", "|DA| (perf.-matched)"),
+          lines = fe_rows(3,
+                      industry = c("Yes", "No", "Yes"),
+                      firm     = c("No", "Yes", "No"),
+                      cluster  = c("Firm + Year", "Firm", "Firm")),
+          col_labels = c("Two-way", "Firm FE", "Perf.-matched"))
+```
+
+Table 10 reports robustness tests for the relation between director turnover and absolute discretionary accruals, addressing concerns about standard error bias, omitted firm characteristics, and accrual measurement respectively.
+
+Column (1) re-estimates the baseline model with two-way clustered standard errors by firm and fiscal year, to account for both serial correlation within firms and cross-sectional correlation of residuals across firms in the same year. The coefficient on director turnover remains positive but is only significant at the 10% level. This indicates that the baseline statistical significance is partly driven by uncorrected cross-sectional correlation in annual shocks, making the turnover-earnings quality relation weaker than the baseline estimate suggests.
+
+Column (2) incorporates firm fixed effects to absorb all time-invariant firm characteristics that may correlate with both turnover rates and reporting quality, such as permanent corporate culture or governance quality. After relying solely on within-firm variation, the coefficient on turnover drops to 0.0052 and loses statistical significance entirely. This shows that the positive association between turnover and discretionary accruals is primarily driven by cross-sectional differences across firms, rather than within-firm changes in turnover over time.
+
+Column (3) replaces the standard modified Jones |DA| with performance-matched discretionary accruals, following Kothari, Leone and Wasley (2005). This measure subtracts the DA of a matched firm with the closest return on assets in the same industry-year, to remove the mechanical effect of firm performance on accrual levels. Under this specification, the coefficient on turnover falls to nearly zero and is completely insignificant. This indicates that the baseline turnover result is sensitive to how earnings quality is measured, and partly reflects performance differences rather than pure monitoring effects.
+
+Overall, the positive relation between director turnover and earnings management is not robust across stricter empirical specifications. While the direction of the effect is broadly consistent with Hypothesis H3a: turnover disrupts monitoring expertise and predicts worse reporting quality, the evidence is substantially weaker and less reliable than the well-established average tenure effect.
+
+# Heterogeneity
+
+This section examines whether the relation between board tenure and earnings quality varies across firm and CEO characteristics. We use interaction term regressions to identify heterogeneous effects, with detailed coefficient estimates reported in Table 11. Table 12 reports the total effect of board tenure within each subgroup across all three dimensions, computed from the variance-covariance matrix of coefficient estimates. Figure 6 visualizes these subgroup effects along with their 95% confidence intervals.
+
+## Cross-Sectional Heterogeneity Patterns
+
+```{r, results = 'asis'}
+ceo <- directors %>%
+  distinct(cusip, year, director_detail_id, .keep_all = TRUE) %>%
+  filter(employment_ceo %in% "Yes", classification %in% c("E", "Exec")) %>%
+  transmute(cusip8 = str_sub(cusip, 1, 8),
+            fyear  = as.integer(year),
+            ceo_tenure = fyear - as.integer(dirsince)) %>%
+  filter(!is.na(ceo_tenure), ceo_tenure >= 0) %>%
+  group_by(cusip8, fyear) %>%
+  filter(n() == 1) %>%
+  ungroup()
+
+final <- final %>%
+  select(-any_of(c("ceo_tenure", "ceo_tenure.x", "ceo_tenure.y",
+                   "small", "ceo_long"))) %>%
+  left_join(ceo, by = c("cusip8", "fyear")) %>%
+  group_by(fyear) %>%
+  mutate(small    = as.integer(size < median(size)),
+         ceo_long = as.integer(ceo_tenure >= median(ceo_tenure, na.rm = TRUE))) %>%
+  ungroup()
+
+stopifnot(!anyDuplicated(final[c("gvkey", "fyear")]))
+
+h1 <- reg("abs_da", "avg_tenure * small",    ctrl_da)
+h2 <- reg("abs_da", "avg_tenure * loss",     ctrl_da)
+h3 <- reg("abs_da", "avg_tenure * ceo_long", ctrl_da)
+models_h <- list(h1, h2, h3)
+
+reg_table(
+  models_h,
+  title = "Heterogeneity in the Tenure-Earnings Quality Relation",
+  dep   = "|DA|",
+  col_labels = c("Firm size", "Loss", "CEO tenure"),
+  lines = fe_rows(3)
+)
+```
+
+Column (1) of Table 11 tests heterogeneity by firm size. The interaction term between board tenure and the small firm dummy is negative and significant at the 5% level, indicating that the oversight effect of longer board tenure is stronger among smaller firms. This pattern is consistent with the view that smaller firms have weaker external information environments, so internal board monitoring may deliver greater marginal improvements in financial reporting quality.
+
+Column (2) reports results for heterogeneity by profitability. The interaction term between board tenure and the loss indicator is negative and significant only at the 10% level, meaning the negative association between board tenure and absolute discretionary accruals is marginally more pronounced for loss-making firms. Loss-making firms are commonly thought to have stronger incentives to engage in earnings management, which may account for this pattern.
+
+Column (3) explores heterogeneity by CEO tenure. The interaction term between board tenure and the long-tenured CEO indicator is statistically insignificant. We find no significant evidence that the monitoring effect of board tenure differs between firms with short-tenured and long-tenured CEOs.
+
+## Subgroup Total Effects
+
+```{r, results = 'asis'}
+two_groups <- function(m, g, dimension, label0, label1) {
+  V     <- vcovCL(m, cluster = ~ gvkey, fix = TRUE)
+  inter <- paste0("avg_tenure:", g)
+  b1 <- coef(m)["avg_tenure"]
+  b3 <- coef(m)[inter]
+  tibble(Dimension = dimension,
+         Group     = c(label0, label1),
+         est = c(b1, b1 + b3),
+         se  = c(sqrt(V["avg_tenure", "avg_tenure"]),
+                 sqrt(V["avg_tenure", "avg_tenure"] + V[inter, inter] +
+                        2 * V["avg_tenure", inter])))
+}
+
+hetero <- bind_rows(
+  two_groups(h1, "small",    "Firm size",     "Large firms",      "Small firms"),
+  two_groups(h2, "loss",     "Profitability", "Profit firms",     "Loss firms"),
+  two_groups(h3, "ceo_long", "CEO tenure",    "Short-tenure CEO", "Long-tenure CEO")) %>%
+  mutate(t = est / se)
+
+hetero %>%
+  transmute(Dimension = if_else(duplicated(Dimension), "", Dimension),
+            Group,
+            `Effect of tenure` = sprintf("%.4f", est),
+            `Std. error`       = sprintf("%.4f", se),
+            `t-stat`           = sprintf("%.2f", t)) %>%
+  kbl(caption = "Effect of Board Tenure on Absolute DA within Each Group",
+      align = "llrrr") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                full_width = FALSE)
+```
+
+Table 12 reports the total effect of an additional year of board tenure on absolute DA across all six subgroups. The estimated total effect is negative and statistically significant for every subgroup, confirming that the negative relation between board tenure and earnings quality holds across all splits.
+
+```{r, results = 'asis'}
+hetero %>%
+  mutate(Dimension = fct_inorder(Dimension),
+         Group     = fct_rev(fct_inorder(Group))) %>%
+  ggplot(aes(est, Group)) +
+  geom_vline(xintercept = 0, colour = "grey60", linewidth = 0.6) +
+  geom_errorbar(aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se),
+                width = 0.2, linewidth = 0.5, colour = "#0066cc", orientation = "y") +
+  geom_point(size = 2.5, colour = "#0066cc") +
+  facet_grid(Dimension ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  labs(
+    title = "Figure 6. Heterogeneity Analysis by Firm and CEO Characteristics",
+    x = "Effect of one more year of board tenure on absolute DA (95% CI)",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_blank(),
+    panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3),
+    plot.title = element_text(face = "bold", hjust = 0),
+    axis.text = element_text(colour = "grey20"),
+    axis.title = element_text(colour = "grey10"),
+    strip.placement = "outside",
+    strip.text.y.left = element_text(angle = 0, face = "bold", colour = "grey15")
+  )
+```
+
+The statistical strength of between-group differences varies across dimensions. For firm size, the effect is notably stronger for small firms, and the difference is significant at the 5% level. For profitability, the effect is larger in magnitude for loss-making firms, but the difference is only significant at the 10% level. For CEO tenure, the estimated effects are similar in magnitude for both groups, with no statistically significant difference between them. Figure 6 illustrates these subgroup estimates and their confidence intervals for straightforward comparison.
+
+Given the multiple heterogeneity tests conducted, only the firm size difference is reliably significant at conventional levels. The weaker heterogeneity for loss firms and the null result for CEO tenure should be interpreted with caution, as they may reflect limited statistical power rather than a true absence of effect.
+
+# Conclusion
+
+This study examines the impact of board tenure and director turnover on financial reporting quality and future stock returns using a large sample of S&P 1500 firms from 2010 to 2023. By combining multivariate regression analysis, robustness tests and cross-sectional heterogeneity analysis, the study provides systematic evidence on both the real and capital market consequences of board composition dynamics. The main findings and their implications are summarized below.
+
+First, longer board tenure significantly improves financial reporting quality, measured by lower absolute discretionary accruals. The negative coefficient on board tenure remains stable and statistically significant across alternative variable definitions, endogeneity adjustments, firm fixed effects and two-way clustered standard errors. This set of results strongly supports the expertise hypothesis. The temporal ordering of the relation suggests an effect running from board tenure to reporting quality, rather than the reverse, though the research design cannot establish definitive causality.
+
+Second, higher director turnover is associated with worse earnings quality in baseline specifications, consistent with the view that turnover disrupts accumulated monitoring expertise. However, this relation is substantially less robust than the average tenure effect. It weakens to marginal significance under two-way clustered standard errors, and loses significance entirely with firm fixed effects and performance-matched discretionary accruals. The evidence is broadly consistent with Hypothesis H3a, but the turnover result should be interpreted with greater caution due to its sensitivity to model specification.
+
+Third, baseline estimates reveal a positive cross-sectional association between board tenure and one-year-ahead buy-and-hold abnormal returns, but this finding is not robust across stricter empirical specifications. The relation loses statistical significance when standard errors are two-way clustered by firm and year, and reverses sign while remaining insignificant after the inclusion of firm fixed effects. This pattern indicates that the tenure-return relation is driven primarily by cross-sectional differences across firms, and does not provide strong evidence against semi-strong form market efficiency.
+
+Fourth, the earnings quality effect exhibits meaningful cross-sectional heterogeneity. The negative relation between board tenure and discretionary accruals is stronger among smaller firms and loss-making firms, where information asymmetry is higher and internal monitoring delivers greater marginal improvements. In contrast, CEO tenure does not significantly moderate the relation, suggesting that the board oversight effect holds broadly regardless of CEO seniority and internal power structure.
+
+The findings carry important practical implications for both corporate governance practice and investment decisions. For firms and regulators, mandatory board refreshment policies and rigid tenure caps should be implemented with caution. While board turnover brings fresh perspectives and enhances independence and diversity, it also erodes accumulated firm-specific expertise and weakens monitoring capacity. A one-size-fits-all push for faster turnover and shorter tenure may not maximize overall governance quality, especially for firms with weaker external information environments where the expertise benefit is largest. For investors, board tenure is a cost-effective, publicly available signal for identifying firms with more reliable financial reporting.
+
+This study has several limitations that point to directions for future research. First, the sample is limited to large S&P 1500 listed firms, so the findings may not generalize to smaller private firms or firms in other institutional environments. Second, annual tenure and turnover measurement based on ISS panel data suffers from left-truncation bias for directors in office at the start of the sample period, and may understate precise tenure for mid-year appointments. The turnover measure also cannot distinguish between voluntary departures, forced turnover and index-driven exits, which may have different implications for governance outcomes. Third, while standard robustness techniques alleviate endogeneity concerns, this study does not use formal causal identification. Fourth, this study documents the average effects of board tenure and turnover but does not fully disentangle the specific mechanisms through which they shape reporting quality. Future work could explore channels such as audit committee effectiveness, director committee assignments, or interactions with other governance mechanisms, to deepen our understanding of how board composition dynamics shape financial reporting outcomes.
+
+# References
+
+Barber, B. M., & Lyon, J. D. (1997). Detecting long-run abnormal stock returns: The empirical power and specification of test statistics. Journal of Financial Economics, 43(3), 341–372.
+
+Beresford, D. R., Katzenbach, N. R., & Rogers, C. B. (2004). The financial reporting environment: Reflections on the WorldCom failure. Accounting Horizons, 18(2), 117–127.
+
+CalPERS. (2022). Board tenure and refreshment: Trends in S&P 500 companies. California Public Employees’ Retirement System.
+
+Coffee, J. C. (2002). What caused Enron? A capsule social and economic history of the 1990s. Cornell Law Review, 87(2), 269–310.
+
+Core, J. E., Holthausen, R. W., & Larcker, D. F. (1999). Corporate governance, chief executive officer compensation, and firm performance. Journal of Financial Economics, 51(3), 371–406.
+
+Dechow, P. M., Sloan, R. G., & Sweeney, A. P. (1995). Detecting earnings management. The Accounting Review, 70(2), 193–225
+
+Dou, Y., Sahgal, S., & Zhang, E. J. (2015). Should independent directors have term limits? The role of experience in corporate governance. Financial Management, 44(3), 583-621.
+
+Fahlenbrach, R., Low, A., & Stulz, R. M. (2017). Do independent director departures predict future bad events? Review of Financial Studies, 30(7), 2313–2358.
+
+Fama, E. F. (1970). Efficient capital markets: A review of theory and empirical work. Journal of Finance, 25(2), 383–417.
+
+Fama, E. F., & Jensen, M. C. (1983). Separation of ownership and control. Journal of Law and Economics, 26(2), 301–325.
+
+Financial Reporting Council. (2018). The UK Corporate Governance Code. London: FRC.
+
+Gompers, P., Ishii, J., & Metrick, A. (2003). Corporate governance and equity prices. Quarterly Journal of Economics, 118(1), 107–156.
+
+Healy, P. M., & Palepu, K. G. (2003). The fall of Enron. Journal of Economic Perspectives, 17(2), 3–26.
+
+Hermalin, B. E., & Weisbach, M. S. (1998). Endogenously chosen boards of directors and their monitoring of the CEO. American Economic Review, 88(1), 96–118.
+
+Huang, S. (2013). Board tenure and firm value. Working Paper.
+
+Huang, S., & Hilary, G. (2018). Zombie board: Board tenure and firm performance. Journal of Accounting Research 56(4), 1285–1329
+
+Institutional Shareholder Services. (2023). 2023 US corporate governance policy benchmark report. ISS Governance.
+
+Jensen, M. C. (1993). The modern industrial revolution, exit, and the failure of internal control systems. Journal of Finance, 48(3), 831–880.
+
+Kim, K., Mauldin, E., & Patro, S. (2014). Journal of Accounting and Economics 57(2–3), 110–131
+
+Kothari, S. P., Leone, A. J., & Wasley, C. E. (2005). Performance matched discretionary accrual measures. Journal of Accounting and Economics, 39(1), 163–197.
+
+Spencer Stuart. (2024). 2024 US board index. Spencer Stuart.
+
+Sun, X. S., & Bhuiyan, M. B. U. (2020). Board tenure: A review. Journal of Corporate Accounting & Finance, 31(5), 5–22.
+
+Vafeas, N. (2003). Length of board tenure and outside director independence, Journal of Business Finance & Accounting 30(7–8), 1043–1064
+
+# Appendix
+
+```{r}
+kable(
+  by_year,
+  caption = "Annual Means by Fiscal Year",
+  align = c("r", rep("r", 8)),
+  digits = 3
+) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                font_size = 9, full_width = FALSE)
+
+cor_vars <- c(avg_tenure  = "Board tenure",
+              long_pct    = "% directors with tenure >= 9",
+              refresh_pct = "% new directors",
+              turnover    = "Director turnover",
+              abs_da      = "Absolute DA",
+              bhar        = "BHAR (t+1)",
+              board_size  = "Board size",
+              indep_pct   = "% independent directors",
+              size        = "ln(Total assets)",
+              lev         = "Leverage",
+              roa         = "ROA",
+              mtb         = "Market-to-book")
+
+pearson  <- cor(final[names(cor_vars)], use = "pairwise.complete.obs", method = "pearson")
+spearman <- cor(final[names(cor_vars)], use = "pairwise.complete.obs", method = "spearman")
+
+corr_mat <- pearson
+corr_mat[upper.tri(corr_mat)] <- spearman[upper.tri(spearman)]
+diag(corr_mat) <- NA
+
+k <- length(cor_vars)
+rownames(corr_mat) <- paste0(cor_vars, " (", 1:k, ")")
+colnames(corr_mat) <- paste0("(", 1:k, ")")
+
+options(knitr.kable.NA = "")
+kbl(round(corr_mat, 2),
+    caption = "Correlation Matrix (Pearson below the diagonal, Spearman above)",
+    digits = 2) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                font_size = 8, full_width = FALSE)
+```
+
+```
+
+```
